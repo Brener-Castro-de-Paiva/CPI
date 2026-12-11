@@ -2059,7 +2059,7 @@ function atualizarProrrogacao() {
 
 
 /* RECESSO LEGISLATIVO: preencher somente após confirmação oficial. */
-const RECESSO = { inicio: null, fim: null }; // formato: 'AAAA-MM-DD'
+const RECESSO = { inicio: '2026-12-16', fim: '2027-01-31' }; // Art. 97 do Regimento Interno; datas inclusivas
 function atualizarRecesso() {
   const status = $('#statusRecesso');
   const periodo = $('#periodoRecesso');
