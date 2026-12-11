@@ -2031,23 +2031,31 @@ function configurarEventosPainel() {
    PRORROGAÇÃO — REQUERIMENTO 063/2026
 ========================================================= */
 function atualizarProrrogacao() {
-  const inicio = new Date(2026, 10, 19);
-  const fim = new Date(2027, 1, 16, 23, 59, 59);
-  const agora = new Date();
-  const total = fim.getTime() - inicio.getTime();
-  const decorrido = limitar(agora.getTime() - inicio.getTime(), 0, total);
-  const percentual = total ? 100 * decorrido / total : 0;
-  const umDia = 86400000;
-  const diasDecorridos = agora < inicio ? 0 : Math.floor(decorrido / umDia);
-  const diasRestantes = agora > fim ? 0 : Math.max(0, Math.ceil((fim - agora) / umDia));
+  // Contagem em dias civis, com suspensão integral entre 16/12 e 31/01.
+  // O dia 19/11 é o primeiro dos 90 dias; o prazo volta a correr em 01/02.
+  const diaMs = 86400000;
+  const inicio = Date.UTC(2026, 10, 19);
+  const suspInicio = Date.UTC(2026, 11, 16);
+  const suspFimExclusivo = Date.UTC(2027, 1, 1);
+  const totalDias = 90;
+  const hoje = new Date();
+  const hojeUTC = Date.UTC(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
+  const diasAntes = Math.max(0, Math.floor((Math.min(hojeUTC, suspInicio) - inicio) / diaMs));
+  const diasDepois = Math.max(0, Math.floor((hojeUTC - suspFimExclusivo) / diaMs));
+  const decorrido = limitar(diasAntes + diasDepois + (hojeUTC >= inicio && hojeUTC < suspInicio ? 1 : 0) + (hojeUTC >= suspFimExclusivo ? 1 : 0), 0, totalDias);
+  const restantes = totalDias - decorrido;
+  const fimUTC = suspFimExclusivo + (totalDias - Math.floor((suspInicio - inicio) / diaMs) - 1) * diaMs;
+  const fim = new Date(fimUTC);
+  const suspenso = hojeUTC >= suspInicio && hojeUTC < suspFimExclusivo;
+  const percentual = decorrido / totalDias * 100;
   const valores = {
-    dataInicioProrrogacao: formatarData(inicio),
-    dataAtualProrrogacao: formatarData(agora),
-    dataFimProrrogacao: formatarData(fim),
+    dataInicioProrrogacao: '19/11/2026',
+    dataAtualProrrogacao: formatarData(hoje),
+    dataFimProrrogacao: formatarDataISO(fim.toISOString().slice(0, 10)),
     percentualProrrogacao: percentual.toFixed(1) + '%',
-    diasDecorridosProrrogacao: diasDecorridos + ' dias decorridos',
-    diasRestantesProrrogacao: diasRestantes + ' dias restantes',
-    statusProrrogacao: agora < inicio ? 'Aguardando início' : agora > fim ? 'Prazo encerrado' : 'Em andamento'
+    diasDecorridosProrrogacao: decorrido + ' dias computados',
+    diasRestantesProrrogacao: restantes + ' dias restantes (excluído o recesso)',
+    statusProrrogacao: hojeUTC < inicio ? 'Aguardando início' : hojeUTC > fimUTC ? 'Prazo encerrado' : suspenso ? 'Suspenso pelo recesso' : 'Em andamento'
   };
   for (const [id, valor] of Object.entries(valores)) {
     const el = document.getElementById(id);
@@ -2057,8 +2065,7 @@ function atualizarProrrogacao() {
   if (barra) barra.style.width = percentual + '%';
 }
 
-
-/* RECESSO LEGISLATIVO: preencher somente após confirmação oficial. */
+/* RECESSO LEGISLATIVO: prazo da CPI suspenso neste intervalo. */
 const RECESSO = { inicio: '2026-12-16', fim: '2027-01-31' }; // Art. 97 do Regimento Interno; datas inclusivas
 function atualizarRecesso() {
   const status = $('#statusRecesso');
