@@ -321,212 +321,32 @@ onAuthStateChanged(auth, (usuario) => {
 ========================================================= */
 
 function atualizarPrazo() {
-
-  const inicio =
-    new Date(
-      CONFIG.inicio
-    );
-
-
-  const fim =
-    new Date(
-      CONFIG.fim
-    );
-
-
-  const agora =
-    new Date();
-
-
-  const total =
-    fim.getTime() -
-    inicio.getTime();
-
-
-  let decorrido =
-    agora.getTime() -
-    inicio.getTime();
-
-
-  decorrido =
-    limitar(
-      decorrido,
-      0,
-      total
-    );
-
-
-  const percentual =
-    total > 0
-      ? (
-          decorrido /
-          total
-        ) * 100
-      : 0;
-
-
-  const umDia =
-    1000 *
-    60 *
-    60 *
-    24;
-
-
-  const diasDecorridos =
-    agora < inicio
-      ? 0
-      : Math.floor(
-          decorrido /
-          umDia
-        );
-
-
-  const diasRestantes =
-    agora >= fim
-      ? 0
-      : Math.max(
-          0,
-          Math.ceil(
-            (
-              fim.getTime() -
-              agora.getTime()
-            ) /
-            umDia
-          )
-        );
-
-
-  const dataInicio =
-    $('#dataInicio');
-
-
-  const dataAtual =
-    $('#dataAtual');
-
-
-  const dataFim =
-    $('#dataFim');
-
-
-  const percentualPrazo =
-    $('#percentualPrazo');
-
-
-  const barraPrazo =
-    $('#barraPrazo');
-
-
-  const diasDecorridosEl =
-    $('#diasDecorridos');
-
-
-  const diasRestantesEl =
-    $('#diasRestantes');
-
-
-  const statusPrazo =
-    $('#statusPrazo');
-
-
-  if (dataInicio) {
-
-    dataInicio.textContent =
-      formatarData(
-        inicio
-      );
-
+  // Contagem inclusiva: 20/08 é o dia 1 e 17/11 é o dia 90.
+  // Datas civis em UTC evitam divergências por horário de verão e horas.
+  const diaMs = 86400000;
+  const inicioUTC = Date.UTC(2026, 7, 20);
+  const fimUTC = Date.UTC(2026, 10, 17);
+  const totalDias = Math.round((fimUTC - inicioUTC) / diaMs) + 1;
+  const agora = new Date();
+  const hojeUTC = Date.UTC(agora.getFullYear(), agora.getMonth(), agora.getDate());
+  const diasDecorridos = limitar(Math.floor((hojeUTC - inicioUTC) / diaMs) + 1, 0, totalDias);
+  const diasRestantes = totalDias - diasDecorridos;
+  const percentual = 100 * diasDecorridos / totalDias;
+  const valores = {
+    dataInicio: '20/08/2026',
+    dataAtual: formatarData(agora),
+    dataFim: '17/11/2026',
+    percentualPrazo: percentual.toFixed(1) + '%',
+    diasDecorridos: diasDecorridos + (diasDecorridos === 1 ? ' dia decorrido' : ' dias decorridos'),
+    diasRestantes: diasRestantes + (diasRestantes === 1 ? ' dia restante' : ' dias restantes'),
+    statusPrazo: hojeUTC < inicioUTC ? 'Ainda não iniciado' : hojeUTC > fimUTC ? 'Prazo encerrado' : 'Em andamento'
+  };
+  for (const [id, valor] of Object.entries(valores)) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = valor;
   }
-
-
-  if (dataAtual) {
-
-    dataAtual.textContent =
-      formatarData(
-        agora
-      );
-
-  }
-
-
-  if (dataFim) {
-
-    dataFim.textContent =
-      formatarData(
-        fim
-      );
-
-  }
-
-
-  if (percentualPrazo) {
-
-    percentualPrazo.textContent =
-      percentual.toFixed(1) +
-      '%';
-
-  }
-
-
-  if (barraPrazo) {
-
-    barraPrazo.style.width =
-      percentual +
-      '%';
-
-  }
-
-
-  if (diasDecorridosEl) {
-
-    diasDecorridosEl.textContent =
-      diasDecorridos +
-      (
-        diasDecorridos === 1
-          ? ' dia decorrido'
-          : ' dias decorridos'
-      );
-
-  }
-
-
-  if (diasRestantesEl) {
-
-    diasRestantesEl.textContent =
-      diasRestantes +
-      (
-        diasRestantes === 1
-          ? ' dia restante'
-          : ' dias restantes'
-      );
-
-  }
-
-
-  if (statusPrazo) {
-
-    if (agora < inicio) {
-
-      statusPrazo.textContent =
-        'Ainda não iniciado';
-
-    }
-
-    else if (agora > fim) {
-
-      statusPrazo.textContent =
-        'Prazo encerrado';
-
-    }
-
-    else {
-
-      statusPrazo.textContent =
-        'Em andamento';
-
-    }
-
-  }
-
+  const barra = document.getElementById('barraPrazo');
+  if (barra) barra.style.width = percentual + '%';
 }
 
 
