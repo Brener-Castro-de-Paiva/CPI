@@ -2031,27 +2031,28 @@ function configurarEventosPainel() {
    PRORROGAÇÃO — REQUERIMENTO 063/2026
 ========================================================= */
 function atualizarProrrogacao() {
-  // Contagem em dias civis, com suspensão integral entre 16/12 e 31/01.
-  // O dia 18/11 é o primeiro dos 90 dias; o prazo volta a correr em 01/02.
+  // Dias corridos inclusivos: 18/11/2026 é o dia 1.
+  // Recesso de 16/12/2026 a 31/01/2027 não é computado.
   const diaMs = 86400000;
   const inicio = Date.UTC(2026, 10, 18);
   const suspInicio = Date.UTC(2026, 11, 16);
-  const suspFimExclusivo = Date.UTC(2027, 1, 1);
+  const retorno = Date.UTC(2027, 1, 1);
   const totalDias = 90;
+  const diasAntesRecesso = (suspInicio - inicio) / diaMs; // 28
+  const diasAposRecesso = totalDias - diasAntesRecesso; // 62
+  const fimUTC = retorno + (diasAposRecesso - 1) * diaMs; // 03/04/2027
   const hoje = new Date();
   const hojeUTC = Date.UTC(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
-  const diasAntes = Math.max(0, Math.floor((Math.min(hojeUTC, suspInicio) - inicio) / diaMs));
-  const diasDepois = Math.max(0, Math.floor((hojeUTC - suspFimExclusivo) / diaMs));
-  const decorrido = limitar(diasAntes + diasDepois + (hojeUTC >= inicio && hojeUTC < suspInicio ? 1 : 0) + (hojeUTC >= suspFimExclusivo ? 1 : 0), 0, totalDias);
+  const antes = Math.max(0, Math.min(diasAntesRecesso, Math.floor((hojeUTC - inicio) / diaMs) + 1));
+  const depois = hojeUTC < retorno ? 0 : Math.min(diasAposRecesso, Math.floor((hojeUTC - retorno) / diaMs) + 1);
+  const decorrido = limitar(antes + depois, 0, totalDias);
   const restantes = totalDias - decorrido;
-  const fimUTC = suspFimExclusivo + (totalDias - Math.floor((suspInicio - inicio) / diaMs) - 1) * diaMs;
-  const fim = new Date(fimUTC);
-  const suspenso = hojeUTC >= suspInicio && hojeUTC < suspFimExclusivo;
+  const suspenso = hojeUTC >= suspInicio && hojeUTC < retorno;
   const percentual = decorrido / totalDias * 100;
   const valores = {
     dataInicioProrrogacao: '18/11/2026',
     dataAtualProrrogacao: formatarData(hoje),
-    dataFimProrrogacao: formatarDataISO(fim.toISOString().slice(0, 10)),
+    dataFimProrrogacao: '03/04/2027',
     percentualProrrogacao: percentual.toFixed(1) + '%',
     diasDecorridosProrrogacao: decorrido + ' dias computados',
     diasRestantesProrrogacao: restantes + ' dias restantes (excluído o recesso)',
