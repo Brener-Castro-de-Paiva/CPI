@@ -2057,6 +2057,36 @@ function atualizarProrrogacao() {
   if (barra) barra.style.width = percentual + '%';
 }
 
+
+/* RECESSO LEGISLATIVO: preencher somente após confirmação oficial. */
+const RECESSO = { inicio: null, fim: null }; // formato: 'AAAA-MM-DD'
+function atualizarRecesso() {
+  const status = $('#statusRecesso');
+  const periodo = $('#periodoRecesso');
+  const percentualEl = $('#percentualRecesso');
+  const barra = $('#barraRecesso');
+  const dias = $('#diasRecesso');
+  const trilha = $('#trilhaRecesso');
+  if (!RECESSO.inicio || !RECESSO.fim) return;
+  const [ai, mi, di] = RECESSO.inicio.split('-').map(Number);
+  const [af, mf, df] = RECESSO.fim.split('-').map(Number);
+  const inicio = Date.UTC(ai, mi - 1, di);
+  const fimExclusivo = Date.UTC(af, mf - 1, df + 1);
+  if (!Number.isFinite(inicio) || !Number.isFinite(fimExclusivo) || fimExclusivo <= inicio) return;
+  const hoje = new Date();
+  const agora = Date.UTC(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
+  const total = Math.round((fimExclusivo - inicio) / 86400000);
+  const decorridos = limitar(Math.round((agora - inicio) / 86400000), 0, total);
+  const restantes = total - decorridos;
+  const percentual = 100 * decorridos / total;
+  if (status) status.textContent = agora < inicio ? 'A iniciar' : agora >= fimExclusivo ? 'Encerrado' : 'Em recesso';
+  if (periodo) periodo.textContent = 'Período: ' + formatarDataISO(RECESSO.inicio) + ' a ' + formatarDataISO(RECESSO.fim);
+  if (percentualEl) percentualEl.textContent = percentual.toFixed(1) + '%';
+  if (barra) barra.style.width = percentual + '%';
+  if (dias) dias.textContent = decorridos + ' dias decorridos · ' + restantes + ' dias restantes';
+  if (trilha) trilha.setAttribute('aria-valuenow', String(Math.round(percentual)));
+}
+
 /* =========================================================
    INICIAR PAINEL
 ========================================================= */
@@ -2076,6 +2106,7 @@ async function iniciarPainel() {
 
   atualizarPrazo();
   atualizarProrrogacao();
+  atualizarRecesso();
 
   await carregarProgresso();
 
@@ -2091,7 +2122,7 @@ async function iniciarPainel() {
 
   intervaloPrazo =
     setInterval(
-      () => { atualizarPrazo(); atualizarProrrogacao(); },
+      () => { atualizarPrazo(); atualizarProrrogacao(); atualizarRecesso(); },
       60 *
       60 *
       1000
