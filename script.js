@@ -22,7 +22,7 @@ const CONFIG = {
     '2026-08-20T00:00:00',
 
   fim:
-    '2026-11-18T23:59:59'
+    '2026-11-17T23:59:59'
 
 };
 
@@ -2032,9 +2032,9 @@ function configurarEventosPainel() {
 ========================================================= */
 function atualizarProrrogacao() {
   // Contagem em dias civis, com suspensão integral entre 16/12 e 31/01.
-  // O dia 19/11 é o primeiro dos 90 dias; o prazo volta a correr em 01/02.
+  // O dia 18/11 é o primeiro dos 90 dias; o prazo volta a correr em 01/02.
   const diaMs = 86400000;
-  const inicio = Date.UTC(2026, 10, 19);
+  const inicio = Date.UTC(2026, 10, 18);
   const suspInicio = Date.UTC(2026, 11, 16);
   const suspFimExclusivo = Date.UTC(2027, 1, 1);
   const totalDias = 90;
@@ -2049,7 +2049,7 @@ function atualizarProrrogacao() {
   const suspenso = hojeUTC >= suspInicio && hojeUTC < suspFimExclusivo;
   const percentual = decorrido / totalDias * 100;
   const valores = {
-    dataInicioProrrogacao: '19/11/2026',
+    dataInicioProrrogacao: '18/11/2026',
     dataAtualProrrogacao: formatarData(hoje),
     dataFimProrrogacao: formatarDataISO(fim.toISOString().slice(0, 10)),
     percentualProrrogacao: percentual.toFixed(1) + '%',
