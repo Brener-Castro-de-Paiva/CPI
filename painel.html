@@ -232,8 +232,7 @@
            Início: 19/11/2026
            Encerramento: 16/02/2027
 
-           A contagem automática será implementada
-           na próxima atualização do script.js.
+           A contagem automática é realizada pelo script.js.
       ================================================== -->
 
       <section class="painel destaque">
@@ -362,6 +361,23 @@
 
       </section>
 
+
+
+      <!-- RECESSO: indicador independente da contagem da prorrogação -->
+      <section class="painel" aria-labelledby="tituloRecesso">
+        <div class="painel-cabecalho">
+          <div><span class="rotulo">Calendário institucional</span><h2 id="tituloRecesso">Recesso legislativo</h2></div>
+          <span id="statusRecesso" class="status secundario">Datas a confirmar</span>
+        </div>
+        <p id="periodoRecesso" class="ajuda">Aguardando confirmação das datas oficiais de início e término.</p>
+        <div class="progresso-grupo">
+          <div class="progresso-info"><span>Decurso do recesso</span><strong id="percentualRecesso">—</strong></div>
+          <div class="barra" role="progressbar" aria-label="Progresso do recesso" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="trilhaRecesso">
+            <div id="barraRecesso" class="barra-preenchimento" style="width:0%"></div>
+          </div>
+          <div class="progresso-detalhes"><span id="diasRecesso">Datas pendentes</span><span>A prorrogação continua sendo contada em dias corridos.</span></div>
+        </div>
+      </section>
 
       <!-- =================================================
            PROGRESSO MANUAL DOS TRABALHOS
